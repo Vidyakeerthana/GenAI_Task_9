@@ -1,0 +1,33 @@
+name: Daily weather and news mail
+
+on:
+  schedule:
+    - cron: "7 6 * * *"          # starts early; main.py waits until TARGET_TIME
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:             # manual run, sends immediately
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weather-mail
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+      - name: Send briefing
+        run: python3 main.py
+        env:
+          TARGET_TIME: ${{ github.event_name == 'schedule' && '07:00' || '' }}
+          TIMEZONE: Asia/Kolkata
+          LATITUDE: "13.082700"
+          LONGITUDE: "80.270700"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+          
